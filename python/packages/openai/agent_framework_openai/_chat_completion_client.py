@@ -496,7 +496,7 @@ class RawOpenAIChatCompletionClient(
         self.base_url = settings.get("base_url")
         self.azure_endpoint = settings.get("endpoint")
         self.api_version = settings.get("api_version")
-        if default_headers:
+        if default_headers and async_client is None:
             self.default_headers: dict[str, Any] | None = {
                 k: v for k, v in default_headers.items() if k != USER_AGENT_KEY
             }

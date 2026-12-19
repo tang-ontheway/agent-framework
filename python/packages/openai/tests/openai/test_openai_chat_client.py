@@ -471,6 +471,41 @@ def test_serialize_with_org_id(openai_unit_test_env: dict[str, str]) -> None:
     assert "User-Agent" not in dumped_settings.get("default_headers", {})
 
 
+def test_injected_client_does_not_serialize_ignored_default_headers(
+    openai_unit_test_env: dict[str, str],
+) -> None:
+    from openai import AsyncOpenAI
+
+    from agent_framework_openai import OpenAIChatCompletionClient, OpenAIEmbeddingClient
+
+    injected = AsyncOpenAI(api_key=openai_unit_test_env["OPENAI_API_KEY"])
+    headers = {"X-Ignored": "should-not-serialize"}
+
+    chat_client = OpenAIChatClient(
+        model=openai_unit_test_env["OPENAI_MODEL"],
+        async_client=injected,
+        default_headers=headers,
+    )
+    assert chat_client.default_headers is None
+    assert "default_headers" not in chat_client.to_dict()
+
+    completion_client = OpenAIChatCompletionClient(
+        model=openai_unit_test_env["OPENAI_MODEL"],
+        async_client=injected,
+        default_headers=headers,
+    )
+    assert completion_client.default_headers is None
+    assert "default_headers" not in completion_client.to_dict()
+
+    embedding_client = OpenAIEmbeddingClient(
+        model=openai_unit_test_env["OPENAI_MODEL"],
+        async_client=injected,
+        default_headers=headers,
+    )
+    assert embedding_client.default_headers is None
+    assert "default_headers" not in embedding_client.to_dict()
+
+
 async def test_get_response_with_invalid_input() -> None:
     """Test get_response with invalid inputs to trigger exception handling."""
 
